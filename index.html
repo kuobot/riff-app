@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Riff</title>
+
+<!-- Android / Chrome install support -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#000000">
+
+<!-- iOS home screen support -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Riff">
+<link rel="apple-touch-icon" href="icon-180.png">
+
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #000000;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    height: 100%;
+    width: 100%;
+    background: var(--bg);
+    overflow: hidden;
+  }
+  .frame {
+    position: fixed;
+    inset: 0;
+    background: var(--bg);
+    cursor: pointer;
+  }
+  .frame img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 1.1s ease;
+  }
+</style>
+</head>
+<body>
+  <div class="frame" id="frame">
+    <img id="imgA" alt="Prompt photo">
+    <img id="imgB" alt="Prompt photo">
+  </div>
+
+  <script>
+    const imgA = document.getElementById('imgA');
+    const imgB = document.getElementById('imgB');
+    const frame = document.getElementById('frame');
+    let activeIsA = true;
+
+    function nextUrl() {
+      return 'https://picsum.photos/900/1125?random=' + Date.now();
+    }
+
+    function loadPhoto() {
+      const incoming = activeIsA ? imgB : imgA;
+      const outgoing = activeIsA ? imgA : imgB;
+      const url = nextUrl();
+      const pre = new Image();
+      pre.onload = () => {
+        incoming.src = url;
+        incoming.style.opacity = 1;
+        outgoing.style.opacity = 0;
+        activeIsA = !activeIsA;
+      };
+      pre.src = url;
+    }
+
+    function loadFirstPhoto() {
+      const url = nextUrl();
+      const pre = new Image();
+      pre.onload = () => {
+        imgA.src = url;
+        imgA.style.opacity = 1;
+      };
+      pre.src = url;
+    }
+
+    frame.addEventListener('click', loadPhoto);
+    loadFirstPhoto();
+  </script>
+</body>
+</html>
